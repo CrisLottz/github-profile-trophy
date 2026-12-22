@@ -1,6 +1,7 @@
 import { getNextRankBar, getTrophyIcon } from "./icons.ts";
 import { abridgeScore, CONSTANTS, RANK, RANK_ORDER } from "./utils.ts";
 import { Theme } from "./theme.ts";
+import { CRT_GLOW_END, CRT_GLOW_START, crtOverlay } from "./crt.ts";
 
 class RankCondition {
   constructor(
@@ -65,6 +66,7 @@ export class Trophy {
     panelSize = CONSTANTS.DEFAULT_PANEL_SIZE,
     noBackground = CONSTANTS.DEFAULT_NO_BACKGROUND,
     noFrame = CONSTANTS.DEFAULT_NO_FRAME,
+    crt = false,
   ): string {
     const { BACKGROUND: PRIMARY, TITLE: SECONDARY, TEXT, NEXT_RANK_BAR } =
       theme;
@@ -73,6 +75,12 @@ export class Trophy {
       this.calculateNextRankPercentage(),
       NEXT_RANK_BAR,
     );
+    const panel = `x="0.5" y="0.5" rx="4.5" width="${panelSize - 1}" height="${
+      panelSize - 1
+    }"`;
+    // A panel without background is transparent: the scanlines would darken
+    // the page behind it, so it only gets the glow.
+    const overlay = crt && !noBackground ? crtOverlay(panel) : "";
     return `
         <svg
           x="${x}"
@@ -94,11 +102,14 @@ export class Trophy {
             stroke-opacity="${noFrame ? "0" : "1"}"
             fill-opacity="${noBackground ? "0" : "1"}"
           />
+          ${crt ? CRT_GLOW_START : ""}
           ${getTrophyIcon(theme, this.rank)}
           <text x="50%" y="18" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji" font-weight="bold" font-size="13" fill="${SECONDARY}">${this.title}</text>
           <text x="50%" y="85" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji" font-weight="bold" font-size="10.5" fill="${TEXT}">${this.topMessage}</text>
           <text x="50%" y="97" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji" font-weight="bold" font-size="10" fill="${TEXT}">${this.bottomMessage}</text>
           ${nextRankBar}
+          ${crt ? CRT_GLOW_END : ""}
+          ${overlay}
         </svg>
         `;
   }
