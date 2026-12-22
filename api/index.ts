@@ -119,6 +119,7 @@ async function app(req: Request): Promise<Response> {
     "no-frame",
     CONSTANTS.DEFAULT_NO_FRAME,
   );
+  const crt = params.getBooleanValue("crt", false);
   const titles: Array<string> = params.getAll("title").flatMap((r) =>
     r.split(",")
   ).map((r) => r.trim());
@@ -160,6 +161,7 @@ async function app(req: Request): Promise<Response> {
       paddingHeight,
       noBackground,
       noFrame,
+      crt,
     ).render(userInfo, theme),
     {
       headers: defaultHeaders,

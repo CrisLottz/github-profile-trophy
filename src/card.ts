@@ -2,6 +2,7 @@ import { UserInfo } from "./user_info.ts";
 import { TrophyList } from "./trophy_list.ts";
 import { Trophy } from "./trophy.ts";
 import { Theme } from "./theme.ts";
+import { CRT_DEFS } from "./crt.ts";
 
 export class Card {
   private width = 0;
@@ -16,6 +17,7 @@ export class Card {
     private marginHeight: number,
     private noBackground: boolean,
     private noFrame: boolean,
+    private crt = false,
   ) {
     this.width = panelSize * this.maxColumn +
       this.marginWidth * (this.maxColumn - 1);
@@ -61,6 +63,7 @@ export class Card {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
+      ${this.crt ? CRT_DEFS : ""}
       ${this.renderTrophy(trophyList, theme)}
     </svg>`;
   }
@@ -92,6 +95,7 @@ export class Card {
             this.panelSize,
             this.noBackground,
             this.noFrame,
+            this.crt,
           );
       },
       "",
